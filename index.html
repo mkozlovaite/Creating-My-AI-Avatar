@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Creating My AI Avatar — Margarita</title>
+  <meta name="description" content="A step-by-step showcase of creating an AI avatar: visual (ChatGPT prompts), voice (ElevenLabs), and first video (HeyGen)." />
+
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --accent: #0071E3;
+      --text: #1D1D1F;
+      --muted: #6E6E73;
+      --border: rgba(29, 29, 31, 0.12);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      --shadow-soft: 0 10px 24px rgba(0, 0, 0, 0.06);
+      --radius: 18px;
+      --radius-sm: 14px;
+      --max: 1120px;
+
+      /* System font stack similar to SF */
+      --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+              Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      z-index: 9999;
+    }
+    .skip-link:focus { left: 12px; }
+
+    /* Top nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(180%) blur(14px);
+      background: rgba(245, 245, 247, 0.72);
+      border-bottom: 1px solid rgba(29, 29, 31, 0.08);
+    }
+    .nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0,113,227,1), rgba(0,113,227,0.55));
+      box-shadow: 0 10px 20px rgba(0,113,227,0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .nav-links a {
+      font-size: 14px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.6);
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255,255,255,0.72);
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+    .btn:active { transform: translateY(0); box-shadow: none; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: rgba(0,0,0,0.08);
+      box-shadow: 0 16px 30px rgba(0,113,227,0.22);
+    }
+    .btn-primary:hover { box-shadow: 0 18px 38px rgba(0,113,227,0.28); }
+
+    .container {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sections */
+    section {
+      padding: 76px 0;
+    }
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero {
+      padding-top: 46px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .kicker {
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 4.4vw, 56px);
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(26px, 3.2vw, 40px);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+
+    .subtitle {
+      margin: 10px 0 12px;
+      font-size: clamp(16px, 1.4vw, 19px);
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    .lede {
+      margin: 0 0 18px;
+      font-size: 16px;
+      color: var(--text);
+      max-width: 70ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .hero-media {
+      padding: 16px;
+    }
+
+    .media-frame {
+      border-radius: calc(var(--radius) - 6px);
+      overflow: hidden;
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: linear-gradient(180deg, rgba(245,245,247,0.65), rgba(255,255,255,0.9));
+      box-shadow: var(--shadow);
+    }
+
+    .media-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  aspect-ratio: auto;
+  background: #F5F5F7;
+}
+
+    .caption {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid rgba(29, 29, 31, 0.08);
+      background: rgba(255,255,255,0.72);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: rgba(255,255,255,0.72);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Content blocks */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-head p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 70ch;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: rgba(255,255,255,0.75);
+      box-shadow: var(--shadow-soft);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .card p { margin: 0; color: var(--muted); }
+
+    .code {
+      margin: 0;
+      padding: 14px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: #0b0b0c;
+      color: #e8e8ea;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .muted { color: var(--muted); }
+
+    .media {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: rgba(245,245,247,0.7);
+    }
+
+    .media img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .media .meta {
+      padding: 12px 12px;
+      border-top: 1px solid rgba(29, 29, 31, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255,255,255,0.72);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .list {
+      margin: 12px 0 0;
+      padding: 0 0 0 18px;
+      color: var(--muted);
+    }
+
+    .audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: #000;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .feature {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: rgba(255,255,255,0.75);
+      box-shadow: var(--shadow-soft);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      min-height: 132px;
+    }
+
+    .feature:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+    .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(0,113,227,0.12);
+      border: 1px solid rgba(0,113,227,0.18);
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    /* Final result */
+    .triple {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .result-block {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(29, 29, 31, 0.10);
+      background: rgba(255,255,255,0.75);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .result-block h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Form */
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(29, 29, 31, 0.14);
+      background: rgba(255,255,255,0.85);
+      font-family: var(--font);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(0,113,227,0.55);
+      box-shadow: 0 0 0 4px rgba(0,113,227,0.18);
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .error {
+      color: #b42318;
+      font-size: 13px;
+      display: none;
+    }
+
+    .success {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.10);
+      background: rgba(255,255,255,0.72);
+      color: var(--text);
+      margin-top: 12px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0 56px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(29, 29, 31, 0.10);
+      padding-top: 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .footer-links a:hover {
+      background: rgba(255,255,255,0.6);
+      color: var(--text);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .triple { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      section { padding: 62px 0; }
+      .nav-links { display: none; }
+      form { grid-template-columns: 1fr; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .card, .feature { transition: none; }
+      .btn:hover, .card:hover, .feature:hover { transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Home">
+        <span class="brand-badge" aria-hidden="true"></span>
+        <span>AI Avatar — Margarita</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#step1">Avatar Visual</a>
+        <a href="#step2">Voice</a>
+        <a href="#step3">Video</a>
+        <a href="#why">Why</a>
+        <a href="#result">Result</a>
+        <a href="#questions">Questions</a>
+      </nav>
+
+      <a class="btn btn-primary" href="#questions">Ask a Question</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="kicker">Apple-style showcase</p>
+            <h1>Creating My AI Avatar</h1>
+            <p class="subtitle">How I built an AI-powered avatar for educational videos about productivity, nutrition, movement and balanced routines.</p>
+            <p class="lede">This page shows the full process of creating a personal AI avatar — from visual design and voice generation to the first video.</p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#questions" aria-label="Go to questions">Ask a Question</a>
+              <a class="btn" href="#result" aria-label="See final result">See Final Result</a>
+            </div>
+          </div>
+
+          <div class="hero-media surface">
+            <div class="media-frame">
+              <img src="photo/avatar-final.png" alt="Final AI avatar visual" onerror="this.closest('.media-frame').classList.add('missing'); this.alt='Final AI avatar visual (placeholder not found)';" />
+              <div class="caption">
+                <span>Final avatar visual</span>
+                <span class="pill">avatar-final.png</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section id="step1">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Step 1 — Avatar Visual Creation with AI</h2>
+            <p>Avatar visual created using AI prompts designed to generate a professional animated character suitable for educational content.</p>
+          </div>
+          <span class="pill">ChatGPT → Image Gen</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Prompt used for the avatar visual</h3>
+            <pre class="code" aria-label="Avatar visual prompt"><code>Create a full-body animated avatar based on the reference photo.
+
+Character style:
+Modern semi-realistic animated character suitable for educational YouTube content.
+Visually engaging, charismatic, and pleasant to watch for long periods.
+
+Facial features:
+Maintain clear resemblance to the reference photo.
+
+Body language:
+Full body visible, natural confident posture, subtle hand gestures.
+
+Clothing:
+Smart casual modern professional style, minimalist and elegant.
+
+Environment:
+Modern lifestyle studio with subtle routine elements.
+
+Lighting:
+Soft natural daylight, clean modern aesthetic.
+
+Rendering:
+High quality, clean background suitable for talking videos.</code></pre>
+            <p class="muted" style="margin-top: 12px;">Tip: keep prompts specific about style, posture, and credibility. Mention “full-body” to ensure the entire character is visible.</p>
+          </div>
+
+          <div class="card">
+            <h3>Reference & Result</h3>
+            <div class="media" style="margin-top: 10px;">
+                <img src="photo/avatar-reference.jpg" alt="Reference photo" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin','<div style=\'padding:14px;color:#6E6E73;\'>Reference photo placeholder: <strong>avatar-reference.jpg</strong></div>');" />              <div class="meta">
+                <span>Reference photo</span>
+                <span class="pill">photo/avatar-reference.jpg</span>
+              </div>
+            </div>
+
+            <div class="media" style="margin-top: 12px;">
+              <img src="photo/avatar-final.png" alt="Generated avatar image" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin','<div style=\'padding:14px;color:#6E6E73;\'>Generated avatar placeholder: <strong>avatar-final.png</strong></div>');" />
+              <div class="meta">
+                <span>Generated avatar</span>
+                <span class="pill">avatar-final.png</span>
+              </div>
+            </div>
+
+            <p class="muted" style="margin-top: 12px;">Result: a credible yet animated character — designed to feel professional, warm, and engaging for busy audiences.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step2">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Step 2 — Creating the Avatar Voice</h2>
+            <p>Voice generated in ElevenLabs using a short script optimized for attention, clarity, and credibility. Selected voice: <strong>Bella</strong>.</p>
+          </div>
+          <span class="pill">ElevenLabs</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Script text</h3>
+            <p class="muted">(Used for the first 20s intro video)</p>
+            <div class="media" style="padding: 14px; margin-top: 10px;">
+              <div class="meta" style="border-top:none;background:transparent; padding:0;">
+                <span class="pill">Speech</span>
+              </div>
+              <p style="margin: 10px 0 0; font-size: 16px; letter-spacing: -0.01em;">
+                If your calendar is full, but your energy is empty — this channel might help.<br><br>
+                Hi, I’m Margarita.<br><br>
+                I share simple routines for nutrition, movement, and focus… that help busy people stay sharp, without turning life into another project.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Voice setup</h3>
+            <ul class="list">
+              <li><strong>Voice:</strong> Bella (ElevenLabs)</li>
+              <li><strong>Stability:</strong> 45–55</li>
+              <li><strong>Clarity / Similarity:</strong> 70–80</li>
+              <li><strong>Style exaggeration:</strong> 10–15</li>
+            </ul>
+
+            <div style="margin-top: 14px;">
+              <div class="media" style="padding: 14px;">
+                <div class="meta" style="border-top:none;background:transparent; padding:0; justify-content:flex-start; gap:10px;">
+                  <span class="pill">Audio</span>
+                  <span class="muted">audio/avatar-voice.mp3</span>
+                </div>
+                <audio class="audio" controls preload="metadata">
+                  <source src="audio/avatar-voice.mp3" type="audio/mpeg" />
+                  Your browser does not support the audio element.
+                </audio>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;">
+                  <a class="btn" href="audio/avatar-voice.mp3" download>Download audio</a>
+                  <span class="hint">Tip: micro-pauses (… and commas) make AI voice sound more natural.</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step3">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Step 3 — Creating the First Avatar Video</h2>
+            <p>First video generated in HeyGen by combining the avatar visual and the ElevenLabs voice recording.</p>
+          </div>
+          <span class="pill">HeyGen</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>HeyGen video prompt</h3>
+            <pre class="code" aria-label="HeyGen prompt"><code>Create a short 20-second talking avatar video.
+
+Tone and personality:
+Confident, intelligent, and warm. Calm authority, friendly engaging presence.
+
+Voice:
+Female voice “Bella” from ElevenLabs. Natural, clear, warm, professional.
+
+Body language:
+Relaxed shoulders, gentle hand gestures, friendly eye contact, occasional light smile.
+
+Camera:
+Medium shot (waist-up), looking directly at the camera.
+
+Lighting & background:
+Soft natural daylight, minimalist modern workspace, calm professional atmosphere.</code></pre>
+            <p class="muted" style="margin-top: 12px;">Keep prompts specific about camera framing and micro-gestures to avoid stiff avatar motion.</p>
+          </div>
+
+          <div class="card">
+            <h3>First video</h3>
+            <p class="muted">Embedded preview (replace with your exported file).</p>
+            <video controls preload="metadata" poster="avatar-final.png">
+              <source src="video/avatar-first-video.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;">
+              <a class="btn" href="video/avatar-first-video.mp4" download>Download video</a>
+              <span class="hint">File path: video/avatar-first-video.mp4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section id="why">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Why Create an AI Avatar?</h2>
+            <p>Four practical reasons busy professionals use AI avatars to communicate clearly and scale content.</p>
+          </div>
+          <span class="pill">Value</span>
+        </div>
+
+        <div class="features">
+          <div class="feature">
+            <div class="icon" aria-hidden="true">⚡</div>
+            <h3 style="margin:0 0 6px;">Create educational videos faster</h3>
+            <p class="muted" style="margin:0;">Turn scripts into videos without repeated filming.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">⏱️</div>
+            <h3 style="margin:0 0 6px;">Scale without recording each time</h3>
+            <p class="muted" style="margin:0;">Maintain output even on busy weeks.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">🧭</div>
+            <h3 style="margin:0 0 6px;">Consistent personal branding</h3>
+            <p class="muted" style="margin:0;">Same look, voice, and tone across platforms.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">🧠</div>
+            <h3 style="margin:0 0 6px;">Explain ideas visually and clearly</h3>
+            <p class="muted" style="margin:0;">Better retention with face + voice + structure.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL RESULT -->
+    <section id="result">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Final AI Avatar Result</h2>
+            <p>Everything you need to publish: a consistent visual identity, voice sample, and a first video to set the tone.</p>
+          </div>
+          <span class="pill">Output</span>
+        </div>
+
+        <div class="triple">
+          <div class="result-block">
+            <h3>Avatar image</h3>
+            <div class="media">
+              <img src="avatar-final.png" alt="Final avatar image" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin','<div style=\'padding:14px;color:#6E6E73;\'>Place <strong>avatar-final.png</strong> here.</div>');" />
+              <div class="meta">
+                <span>Image</span>
+                <span class="pill">avatar-final.png</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-block">
+            <h3>Audio sample</h3>
+            <div class="media" style="padding: 14px;">
+              <div class="meta" style="border-top:none;background:transparent; padding:0; justify-content:flex-start; gap:10px;">
+                <span class="pill">Audio</span>
+                <span class="muted">audio/avatar-voice.mp3</span>
+              </div>
+              <audio class="audio" controls preload="metadata">
+                <source src="audio/avatar-voice.mp3" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+              <div style="margin-top: 10px;">
+                <a class="btn" href="audio/avatar-voice.mp3" download>Download audio</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-block">
+            <h3>Video preview</h3>
+            <video controls preload="metadata" poster="avatar-final.png">
+              <source src="video/avatar-first-video.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <div style="margin-top: 10px;">
+              <a class="btn" href="video/avatar-first-video.mp4" download>Download video</a>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted" style="margin-top: 16px; max-width: 80ch;">
+          This AI avatar can now be used to create educational content about productivity routines, nutrition, exercise, and balanced lifestyle for busy professionals.
+        </p>
+      </div>
+    </section>
+
+    <!-- QUESTIONS -->
+    <section id="questions">
+      <div class="container">
+        <div class="surface" style="padding: 26px;">
+          <div class="section-head" style="margin-bottom: 8px;">
+            <div>
+              <h2>Ask a Question</h2>
+              <p>Interested in creating your own AI avatar? Send a message. (This form is front-end only — connect it to your backend/email service.)</p>
+            </div>
+            <span class="pill">Contact</span>
+          </div>
+
+          <form id="contactForm" novalidate>
+            <label>
+              Name
+              <input id="name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Your name" />
+            </label>
+
+            <label>
+              Email
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
+            </label>
+
+            <label>
+              Message
+              <textarea id="message" name="message" required minlength="10" placeholder="What would you like to ask?"></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Send Question</button>
+              <div>
+                <div class="error" id="formError" role="alert"></div>
+                <div class="success" id="formSuccess" role="status">Thanks! Your message is ready. (Connect this form to your backend to actually send it.)</div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <div>AI Avatar Creation Project — <strong>Margarita</strong></div>
+          <div class="footer-links" aria-label="Footer links">
+            <a href="#" aria-label="LinkedIn (placeholder)">LinkedIn</a>
+            <a href="mailto:hello@example.com" aria-label="Email (placeholder)">Email</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Minimal front-end validation (no backend submission)
+    (function () {
+      const form = document.getElementById('contactForm');
+      const errorEl = document.getElementById('formError');
+      const successEl = document.getElementById('formSuccess');
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.style.display = 'block';
+        successEl.style.display = 'none';
+      }
+
+      function showSuccess() {
+        errorEl.textContent = '';
+        errorEl.style.display = 'none';
+        successEl.style.display = 'block';
+      }
+
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        if (name.length < 2) {
+          showError('Please enter your name (at least 2 characters).');
+          return;
+        }
+
+        if (!isValidEmail(email)) {
+          showError('Please enter a valid email address.');
+          return;
+        }
+
+        if (message.length < 10) {
+          showError('Please write a short message (at least 10 characters).');
+          return;
+        }
+
+        // Front-end only: demonstrate success state.
+        showSuccess();
+
+        // Optionally reset the form after a moment
+        setTimeout(() => {
+          form.reset();
+        }, 900);
+      });
+    })();
+  </script>
+</body>
+</html>
